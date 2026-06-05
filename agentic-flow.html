@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Dev Flow</title>
+<style>
+  :root {
+    --bg:        #11111b;
+    --surface:   #1e1e2e;
+    --surface2:  #313244;
+    --border:    rgba(255,255,255,.1);
+    --text:      #cdd6f4;
+    --text-dim:  rgba(205,214,244,.5);
+    --blue:      #89b4fa;
+    --purple:    #cba6f7;
+    --green:     #a6e3a1;
+    --orange:    #fab387;
+    --yellow:    #f9e2af;
+    --teal:      #94e2d5;
+    --red:       #f38ba8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 40px 24px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    max-width: 860px;
+    margin: 0 auto 40px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  header p {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-right: 6px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .badge-ddd   { background: rgba(137,180,250,.15); color: var(--blue);   border: 1px solid rgba(137,180,250,.3); }
+  .badge-tdd   { background: rgba(166,227,161,.15); color: var(--green);  border: 1px solid rgba(166,227,161,.3); }
+  .badge-git   { background: rgba(203,166,247,.15); color: var(--purple); border: 1px solid rgba(203,166,247,.3); }
+  .badge-agent { background: rgba(250,179,135,.15); color: var(--orange); border: 1px solid rgba(250,179,135,.3); }
+
+  /* ── DIAGRAM ── */
+  .diagram {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  /* Phase cards */
+  .phase {
+    border-radius: 14px;
+    padding: 20px 22px;
+    border: 1.5px solid;
+    position: relative;
+  }
+  .ph-discovery { background: #13192b; border-color: var(--blue);   }
+  .ph-planning  { background: #1a1428; border-color: var(--purple); }
+  .ph-breakdown { background: #131e18; border-color: var(--green);  }
+  .ph-execution { background: #201a14; border-color: var(--orange); }
+  .ph-qa        { background: #131e1c; border-color: var(--teal);   }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .phase-num {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .45;
+  }
+  .phase-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .ph-discovery .phase-title { color: var(--blue);   }
+  .ph-planning  .phase-title { color: var(--purple); }
+  .ph-breakdown .phase-title { color: var(--green);  }
+  .ph-execution .phase-title { color: var(--orange); }
+  .ph-qa        .phase-title { color: var(--teal);   }
+
+  /* Connector between phases */
+  .phase-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 36px;
+    position: relative;
+  }
+  .phase-connector::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 1.5px;
+    background: linear-gradient(to bottom, rgba(255,255,255,.12), rgba(255,255,255,.08));
+    transform: translateX(-50%);
+  }
+  .phase-connector-arrow {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid rgba(255,255,255,.2);
+  }
+
+  /* Node row */
+  .node-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .node {
+    flex: 1;
+    min-width: 140px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color .2s;
+  }
+  .node:hover { border-color: rgba(255,255,255,.2); }
+
+  .node-icon  { font-size: 18px; margin-bottom: 5px; display: block; }
+  .node-label { font-weight: 600; font-size: 13px; display: block; color: var(--text); margin-bottom: 4px; }
+  .node-sub   { font-size: 11.5px; color: var(--text-dim); line-height: 1.45; }
+
+  .node.nb { border-color: rgba(137,180,250,.25); }
+  .node.np { border-color: rgba(203,166,247,.25); }
+  .node.ng { border-color: rgba(166,227,161,.25); }
+  .node.no { border-color: rgba(250,179,135,.25); }
+  .node.nt { border-color: rgba(148,226,213,.25); }
+  .node.nr { border-color: rgba(243,139,168,.25); }
+
+  .node-arrow {
+    display: flex;
+    align-items: center;
+    padding-top: 14px;
+    color: rgba(255,255,255,.25);
+    font-size: 20px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  /* Chip tags */
+  .chip {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin: 2px 2px 0 0;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .chip-blue   { background: rgba(137,180,250,.15); color: var(--blue);   border: 1px solid rgba(137,180,250,.25); }
+  .chip-purple { background: rgba(203,166,247,.15); color: var(--purple); border: 1px solid rgba(203,166,247,.25); }
+  .chip-green  { background: rgba(166,227,161,.15); color: var(--green);  border: 1px solid rgba(166,227,161,.25); }
+  .chip-orange { background: rgba(250,179,135,.15); color: var(--orange); border: 1px solid rgba(250,179,135,.25); }
+  .chip-red    { background: rgba(243,139,168,.15); color: var(--red);    border: 1px solid rgba(243,139,168,.25); }
+
+  /* Optional badge on node */
+  .node-optional {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,.3);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 3px;
+    padding: 1px 5px;
+    float: right;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* ── WAVES GRID ── */
+  .waves-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .wave-col { display: flex; flex-direction: column; gap: 8px; }
+
+  .wave-label {
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .wave-label small { font-weight: 400; opacity: .7; font-size: 10.5px; display: block; margin-top: 2px; }
+
+  .wl-1 { background: rgba(203,166,247,.12); border: 1px solid rgba(203,166,247,.35); color: var(--purple); }
+  .wl-2 { background: rgba(137,180,250,.12); border: 1px solid rgba(137,180,250,.35); color: var(--blue); }
+  .wl-n { background: rgba(249,226,175,.12); border: 1px solid rgba(249,226,175,.35); color: var(--yellow); }
+
+  .wave-down { text-align: center; color: rgba(255,255,255,.2); font-size: 14px; }
+
+  .worktree {
+    background: rgba(166,227,161,.06);
+    border: 1px solid rgba(166,227,161,.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .wt-title { font-size: 11.5px; font-weight: 700; color: var(--green); margin-bottom: 5px; }
+  .wt-step  { font-size: 11px; color: var(--text-dim); display: flex; align-items: baseline; gap: 5px; margin-bottom: 3px; }
+  .wt-step::before { content: '›'; color: var(--green); opacity: .6; flex-shrink: 0; }
+
+  /* ── QA SECTION ── */
+  .qa-layout { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+
+  .qa-gate {
+    min-width: 130px;
+    max-width: 150px;
+    background: rgba(148,226,213,.06);
+    border: 1px solid rgba(148,226,213,.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .qa-gate-icon  { font-size: 22px; margin-bottom: 4px; }
+  .qa-gate-label { font-weight: 700; font-size: 13px; color: var(--teal); }
+  .qa-gate-sub   { font-size: 10.5px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; }
+
+  .qa-arrow-big {
+    display: flex;
+    align-items: center;
+    color: rgba(255,255,255,.2);
+    font-size: 22px;
+    padding-top: 16px;
+    flex-shrink: 0;
+  }
+
+  .qa-decision {
+    background: rgba(243,139,168,.08);
+    border: 1.5px solid rgba(243,139,168,.4);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 100px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .qa-decision-q   { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red); margin-bottom: 3px; }
+  .qa-decision-big { font-size: 20px; }
+
+  .qa-paths { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 200px; }
+
+  .qa-path { display: flex; align-items: flex-start; gap: 8px; }
+
+  .path-tag {
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 5px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: .04em;
+  }
+  .tag-yes { background: rgba(166,227,161,.15); color: var(--green); border: 1px solid rgba(166,227,161,.3); }
+  .tag-no  { background: rgba(243,139,168,.15); color: var(--red);   border: 1px solid rgba(243,139,168,.3); }
+
+  .path-nodes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .path-node {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+  .path-node .pn-label { font-weight: 600; font-size: 12px; display: block; }
+  .path-node .pn-sub   { font-size: 10.5px; color: var(--text-dim); }
+
+  .path-mini-arr { color: rgba(255,255,255,.2); font-size: 16px; flex-shrink: 0; }
+
+  /* Feedback loop banner */
+  .feedback-loop {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(243,139,168,.06);
+    border: 1px dashed rgba(243,139,168,.35);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: rgba(243,139,168,.8);
+  }
+  .feedback-loop strong { color: var(--red); }
+  .feedback-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* ── LEGEND ── */
+  .legend {
+    max-width: 860px;
+    margin: 32px auto 0;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Agentic Dev Flow</h1>
+  <p style="margin-top:10px">
+    <span class="badge badge-ddd">DDD</span>
+    <span class="badge badge-tdd">TDD</span>
+    <span class="badge badge-git">Git WorkTrees</span>
+    <span class="badge badge-agent">Parallel Agents</span>
+  </p>
+  <p style="margin-top:10px; font-size:12px; opacity:.5">
+    Discovery → Planning → Task Breakdown → Execution (Waves) → QA &amp; Merge
+  </p>
+</header>
+
+<div class="diagram">
+
+  <!-- ════════════════════════════════════════
+       PHASE 1 · DISCOVERY
+  ════════════════════════════════════════ -->
+  <div class="phase ph-discovery">
+    <div class="phase-header">
+      <span class="phase-num">Phase 01</span>
+      <span class="phase-title">🧠 Discovery</span>
+    </div>
+    <div class="node-row">
+      <div class="node nb">
+        <span class="node-icon">📝</span>
+        <span class="node-label">Notas Markdown</span>
+        <span class="node-sub">Pendências, bugs e direcionamento da aplicação registrados livremente num único arquivo</span>
+      </div>
+      <div class="node-arrow">→</div>
+      <div class="node nb">
+        <span class="node-icon">🔥</span>
+        <span class="node-label">Grill Me with Docs</span>
+        <span class="node-sub">Perguntas socráticas com contexto de domínio, terminologia e regras de negócio já definidas<br>
+          <span class="chip chip-blue">DDD</span><span class="chip chip-blue">Linguagem Ubíqua</span>
+        </span>
+      </div>
+      <div class="node-arrow">→</div>
+      <div class="node nb">
+        <span class="node-icon">📖</span>
+        <span class="node-label">Atualizar Linguagem Ubíqua</span>
+        <span class="node-sub">Terminologia refinada após o Grill propagada ao contexto global do projeto para consistência total</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="phase-connector-arrow"></div></div>
+
+  <!-- ════════════════════════════════════════
+       PHASE 2 · PLANNING
+  ════════════════════════════════════════ -->
+  <div class="phase ph-planning">
+    <div class="phase-header">
+      <span class="phase-num">Phase 02</span>
+      <span class="phase-title">📋 Planning</span>
+    </div>
+    <div class="node-row">
+      <div class="node np">
+        <span class="node-icon">📄</span>
+        <span class="node-label">/to-prd</span>
+        <span class="node-sub">Gera PRD a partir da conversa e cria a <strong style="color:var(--purple)">Issue Mãe (Epic)</strong> no GitHub com todos os critérios de aceite</span>
+      </div>
+      <div class="node-arrow">→</div>
+      <div class="node np">
+        <span class="node-optional">novo projeto</span>
+        <span class="node-icon">🏛️</span>
+        <span class="node-label">spec kit constitution</span>
+        <span class="node-sub">Define regras globais, princípios e diretrizes arquiteturais — a "memória" que rege o projeto</span>
+      </div>
+      <div class="node-arrow">→</div>
+      <div class="node np">
+        <span class="node-icon">🗺️</span>
+        <span class="node-label">spec kit plan</span>
+        <span class="node-sub">Define stack tecnológica, padrões de arquitetura e o caminho de implementação<br>
+          <span class="chip chip-purple">React</span><span class="chip chip-purple">Libs</span><span class="chip chip-purple">Padrões</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="phase-connector-arrow"></div></div>
+
+  <!-- ════════════════════════════════════════
+       PHASE 3 · TASK BREAKDOWN
+  ════════════════════════════════════════ -->
+  <div class="phase ph-breakdown">
+    <div class="phase-header">
+      <span class="phase-num">Phase 03</span>
+      <span class="phase-title">🎯 Task Breakdown</span>
+    </div>
+    <div class="node-row">
+      <div class="node ng">
+        <span class="node-icon">✂️</span>
+        <span class="node-label">skill2issue</span>
+        <span class="node-sub">Quebra o PRD em issues granulares com critérios de aceite, dependências e regras de bloqueio — sequencial vs. paralelo identificado</span>
+      </div>
+      <div class="node-arrow">→</div>
+      <div class="node ng">
+        <span class="node-icon">🌊</span>
+        <span class="node-label">Wave Skill</span>
+        <span class="node-sub">Agrupa as issues em waves de execução. Gera o <strong style="color:var(--green)">prompt explícito por agente</strong> dentro de cada wave, com modelo recomendado e contexto necessário</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="phase-connector-arrow"></div></div>
+
+  <!-- ════════════════════════════════════════
+       PHASE 4 · EXECUTION — WAVES
+  ════════════════════════════════════════ -->
+  <div class="phase ph-execution">
+    <div class="phase-header">
+      <span class="phase-num">Phase 04</span>
+      <span class="phase-title">⚡ Execution — Waves</span>
+    </div>
+    <div class="waves-grid">
+
+      <!-- Wave 1 -->
+      <div class="wave-col">
+        <div class="wave-label wl-1">🌊 Wave 1<small>paralelo · inicia imediatamente</small></div>
+        <div class="wave-down">↓</div>
+        <div class="worktree">
+          <div class="wt-title">🌿 WorkTree / Agente A</div>
+          <div class="wt-step">branch isolada criada</div>
+          <div class="wt-step">issue → implementação</div>
+          <div class="wt-step"><span class="chip chip-green">TDD</span> testes first</div>
+          <div class="wt-step">commit atômico</div>
+        </div>
+        <div class="worktree">
+          <div class="wt-title">🌿 WorkTree / Agente B</div>
+          <div class="wt-step">branch isolada criada</div>
+          <div class="wt-step">issue → implementação</div>
+          <div class="wt-step"><span class="chip chip-green">TDD</span> testes first</div>
+          <div class="wt-step">commit atômico</div>
+        </div>
+      </div>
+
+      <!-- Wave 2 -->
+      <div class="wave-col">
+        <div class="wave-label wl-2">🌊 Wave 2<small>aguarda conclusão da Wave 1</small></div>
+        <div class="wave-down">↓</div>
+        <div class="worktree">
+          <div class="wt-title">🌿 WorkTree / Agente C</div>
+          <div class="wt-step">branch isolada criada</div>
+          <div class="wt-step">issue → implementação</div>
+          <div class="wt-step"><span class="chip chip-green">TDD</span> testes first</div>
+          <div class="wt-step">commit atômico</div>
+        </div>
+        <div class="worktree">
+          <div class="wt-title">🌿 WorkTree / Agente D</div>
+          <div class="wt-step">branch isolada criada</div>
+          <div class="wt-step">issue → implementação</div>
+          <div class="wt-step"><span class="chip chip-green">TDD</span> testes first</div>
+          <div class="wt-step">commit atômico</div>
+        </div>
+      </div>
+
+      <!-- Wave N -->
+      <div class="wave-col">
+        <div class="wave-label wl-n">🌊 Wave N<small>sequencial · deps críticas</small></div>
+        <div class="wave-down">↓</div>
+        <div class="worktree">
+          <div class="wt-title">🌿 WorkTree / Agente N</div>
+          <div class="wt-step">branch isolada criada</div>
+          <div class="wt-step">issue → implementação</div>
+          <div class="wt-step"><span class="chip chip-green">TDD</span> testes first</div>
+          <div class="wt-step">commit atômico</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="phase-connector-arrow"></div></div>
+
+  <!-- ════════════════════════════════════════
+       PHASE 5 · QA & MERGE
+  ════════════════════════════════════════ -->
+  <div class="phase ph-qa">
+    <div class="phase-header">
+      <span class="phase-num">Phase 05</span>
+      <span class="phase-title">✅ QA &amp; Merge</span>
+    </div>
+
+    <div class="qa-layout">
+
+      <div class="qa-gate">
+        <div class="qa-gate-icon">🔍</div>
+        <div class="qa-gate-label">QA Review</div>
+        <div class="qa-gate-sub">testes · visual<br>comportamento<br>regressões</div>
+      </div>
+
+      <div class="qa-arrow-big">→</div>
+
+      <div class="qa-decision">
+        <div class="qa-decision-q">Aprovado?</div>
+        <div class="qa-decision-big">⬦</div>
+      </div>
+
+      <div class="qa-arrow-big">→</div>
+
+      <div class="qa-paths">
+        <!-- YES path -->
+        <div class="qa-path">
+          <span class="path-tag tag-yes">✅ SIM</span>
+          <div class="path-nodes">
+            <div class="path-node nt">
+              <span class="pn-label">🔀 Fechar WorkTree</span>
+              <span class="pn-sub">PR → merge na branch alvo</span>
+            </div>
+            <span class="path-mini-arr">→</span>
+            <div class="path-node nt">
+              <span class="pn-label">💬 Comentar Issue Mãe</span>
+              <span class="pn-sub">status · links · evidências</span>
+            </div>
+            <span class="path-mini-arr">→</span>
+            <div class="path-node nt">
+              <span class="pn-label">🚀 Merge na Main</span>
+              <span class="pn-sub">branch de integração</span>
+            </div>
+          </div>
+        </div>
+        <!-- NO path -->
+        <div class="qa-path">
+          <span class="path-tag tag-no">❌ NÃO</span>
+          <div class="path-nodes">
+            <div class="path-node nr">
+              <span class="pn-label">❌ Nova Issue</span>
+              <span class="pn-sub">descrição do defeito · contexto</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="feedback-loop">
+      <span class="feedback-icon">🔄</span>
+      <div>
+        <strong>Feedback Loop:</strong> Nova issue re-enfileirada no backlog →
+        retorna ao <strong>skill2issue</strong> (Phase 3) →
+        entra na próxima wave disponível como tarefa prioritária
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── LEGEND ── -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Discovery & Planejamento</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Planning & Spec</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Task Breakdown & WorkTrees</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Execução Paralela (Waves)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>QA & Merge</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Feedback Loop</div>
+</div>
+
+</body>
+</html>

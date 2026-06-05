@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# pi sessions (too large, personal)
+.pi/sessions/
+.pi/session.json
+
+# Cloned repos - each has its own git history
+# To re-clone: see repos/README.md
+repos/*/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
